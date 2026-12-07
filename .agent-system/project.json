@@ -1,0 +1,25 @@
+{
+  "omitted": [],
+  "schema_version": 1,
+  "values": {
+    "BASE_CONVENTIONS": null,
+    "CLIENT": null,
+    "DEFAULT_BRANCH": "main",
+    "DEVELOPMENT_CONSTRAINTS": null,
+    "DOCS_VAULT": "docs",
+    "ENV_EXAMPLE_PATH": null,
+    "JIRA_PROJECT": null,
+    "JIRA_SANDBOX": null,
+    "LANG_PRIMARY": "VI",
+    "LANG_SECONDARY": "EN",
+    "PROJECT": "portfolio-teacher",
+    "PROJECT_SUMMARY": null,
+    "REPO_URL": "https://github.com/Nozs002/portfolio-teacher",
+    "RUN_COMMAND": null,
+    "SETUP_COMMAND": null,
+    "TEAM_LEAD": null,
+    "TECH_STACK": null,
+    "TEST_COMMAND": null,
+    "WORKSPACE_LAYOUT": null
+  }
+}
