@@ -1,0 +1,77 @@
+{
+  "managed": {
+    ".agent-system/hooks/base-hooks.py": {
+      "kind": "file",
+      "sha256": "ec36ab43232db3b483ccf435a47072b23152937a36c4fa4d9b29bcdf86ff1ac2"
+    },
+    ".agent-system/rules/git-github.md": {
+      "kind": "file",
+      "sha256": "836e683bdbdf113de099c7d94969b776eab5b0afd9f0ceabd7efa3cb4b1cbca5"
+    },
+    ".agent-system/templates/defaults/change-request.md": {
+      "kind": "file",
+      "sha256": "3c61bdba51ee4d83252995b88663c8df27591a57e52413d62fcec7e799174cf9"
+    },
+    ".agent-system/templates/defaults/design-draft.md": {
+      "kind": "file",
+      "sha256": "27a3886d2d5d39251da0c66a8cc2931814485d30356abcce41bce46fee448593"
+    },
+    ".agent-system/templates/defaults/module.md": {
+      "kind": "file",
+      "sha256": "673ba613822c866d1e0b61c347c9985a80ad48c9baea4b5f811d3c03caa8ac1e"
+    },
+    ".agent-system/templates/defaults/plan.md": {
+      "kind": "file",
+      "sha256": "8d7455d0e3dead1f125c34760d150b47b2a69aaa1907074f278f612d4f665b4a"
+    },
+    ".agent-system/templates/defaults/verification.md": {
+      "kind": "file",
+      "sha256": "23b883c705da0557243659de3b3848d61a29b0fd1490e82bd9dd089aa84067e4"
+    },
+    ".agent-system/workflows/README.md": {
+      "kind": "file",
+      "sha256": "2c50b04d600bd6af7c0bbfd132e253c53e9933cc1d73684983e233a83c4490ee"
+    },
+    ".agents/skills/nozs002-adapt-skill/SKILL.md": {
+      "kind": "file",
+      "sha256": "aa4889cc5b70e07c1f58bff0b9b9adcb685ab16e6c10d813a479e33960886c4e"
+    },
+    ".agents/skills/nozs002-design-module/SKILL.md": {
+      "kind": "file",
+      "sha256": "9eefaeee61805d0d73853d58751c7cca9d266c3d28d93411ffd3c3b06da068f0"
+    },
+    ".agents/skills/nozs002-requirements-interview/SKILL.md": {
+      "kind": "file",
+      "sha256": "590f00f801bef794d97ae2f55f81b2706c5d6604eec7d0037b2703f192d692c1"
+    },
+    ".agents/skills/nozs002-requirements-interview/assets/initial-requirements.md": {
+      "kind": "file",
+      "sha256": "801a67a0b1354f39b87f778e9c260df24d3066d8d5fc6cafcbfddf03b902c3a2"
+    },
+    ".agents/skills/nozs002-write-docs/SKILL.md": {
+      "kind": "file",
+      "sha256": "c5def79fee03e49e28f198c54dba9ff5b7b74154f26cd387f324ee01c91011a3"
+    },
+    ".agents/skills/nozs002-write-docs/references/document-standard.md": {
+      "kind": "file",
+      "sha256": "e048712d54434979535c7c22099c22a95fc122147e11f9365e761e1d1dc52751"
+    },
+    ".codex/hooks.json": {
+      "kind": "file",
+      "sha256": "aa4e45fe08a7dd5212951d5541958434db3db6cf94e1ff502f3e5e80ac201d14"
+    },
+    ".github/workflows/base-pr-check.yml": {
+      "kind": "file",
+      "sha256": "fdff84a31e339c930b026624db305b737f9b6b23214d5f5d8210d089ce9b311d"
+    },
+    "AGENTS.md": {
+      "block": "<!-- nozs002-base:begin -->\n## Làm việc với Base\n\n- Mở [mục lục dự án](docs/00-INDEX.md) để tìm thông tin và yêu cầu.\n- Chọn [quy trình](.agent-system/workflows/README.md) theo việc đang làm.\n- Triển khai trong phạm vi đã duyệt. Trao đổi lại khi cần đổi yêu cầu, thiết kế hoặc quyền thực hiện.\n- Gọi `nozs002-requirements-interview` khi cần làm rõ yêu cầu ban đầu.\n- Dùng `nozs002-design-module` để thiết kế, `nozs002-write-docs` để viết tài liệu và `nozs002-adapt-skill` để điều chỉnh skill bên ngoài.\n<!-- nozs002-base:end -->\n",
+      "created_file": true,
+      "kind": "block",
+      "separator": "",
+      "sha256": "de5341b8a95e309d8878593e862c1a7c83703be7d924d295058b8d059d3973a8"
+    }
+  },
+  "schema_version": 1,
+  "version": "1.1.1"
+}

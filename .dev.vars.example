@@ -1,0 +1,3 @@
+# Cloudflare local runtime. Copy to .dev.vars, never commit real values.
+SUPABASE_URL=
+SUPABASE_PUBLISHABLE_KEY=

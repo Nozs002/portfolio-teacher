@@ -1,0 +1,32 @@
+---
+import type { PortfolioEntry } from '../lib/portfolio';
+import type { Locale } from '../lib/i18n';
+import { validExternalUrl } from '../lib/content/validation';
+interface Props { entries: PortfolioEntry[]; locale: Locale; teaching?: boolean; title: string; }
+const { entries, locale, teaching, title } = Astro.props;
+---
+<section class:list={['portfolio-release', { teaching }]}>
+  <h1>{title}</h1>
+  <div class="entry-grid">
+    {entries.map((entry) => <article>
+      <h2>{entry.title}</h2>
+      <p>{entry.summary}</p>
+      <p class="entry-body">{entry.body_markdown}</p>
+      {entry.assets.filter((asset) => validExternalUrl(asset.url)).map((asset) => <div class="entry-asset">
+        {asset.kind === 'image' && <img src={asset.url} alt={asset.metadata['alt_' + locale] || ''} loading="lazy" referrerpolicy="no-referrer" />}
+        <a href={asset.url} target="_blank" rel="noopener noreferrer">{asset.metadata['label_' + locale] || asset.url}</a>
+      </div>)}
+    </article>)}
+  </div>
+</section>
+<style>
+  .portfolio-release { color: #213c39; overflow-wrap: anywhere; }
+  .entry-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 18rem),1fr)); gap: 1.25rem; }
+  article { background: #fff; border: 1px solid #d8ddd3; border-radius: 1rem; padding: clamp(1rem,3vw,2rem); min-width: 0; }
+  .teaching { color: #203953; }
+  .teaching .entry-grid { grid-template-columns: 1fr; }
+  .teaching article { background: #eaf3fa; border-inline-start: .35rem solid #33688b; }
+  .entry-body { white-space: pre-wrap; }
+  .entry-asset a { display: inline-flex; align-items: center; min-height: 44px; }
+  .entry-asset img { display: block; max-height: 28rem; object-fit: contain; }
+</style>

@@ -1,0 +1,41 @@
+{
+  "description": "Base project hooks",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "python -B -c \"from pathlib import Path; import runpy; p = Path.cwd(); runpy.run_path(str(next(d / '.agent-system/hooks/base-hooks.py' for d in (p, *p.parents) if (d / '.agent-system/hooks/base-hooks.py').is_file())), run_name='__main__')\"",
+            "timeout": 5,
+            "type": "command"
+          }
+        ],
+        "matcher": "^apply_patch$"
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "additionalContextLimit": 150,
+            "command": "python -B -c \"from pathlib import Path; import runpy; p = Path.cwd(); runpy.run_path(str(next(d / '.agent-system/hooks/base-hooks.py' for d in (p, *p.parents) if (d / '.agent-system/hooks/base-hooks.py').is_file())), run_name='__main__')\"",
+            "timeout": 5,
+            "type": "command"
+          }
+        ],
+        "matcher": "^(startup|resume)$"
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "command": "python -B -c \"from pathlib import Path; import runpy; p = Path.cwd(); runpy.run_path(str(next(d / '.agent-system/hooks/base-hooks.py' for d in (p, *p.parents) if (d / '.agent-system/hooks/base-hooks.py').is_file())), run_name='__main__')\"",
+            "timeout": 5,
+            "type": "command"
+          }
+        ]
+      }
+    ]
+  }
+}

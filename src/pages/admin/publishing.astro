@@ -1,0 +1,66 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import PortfolioEntries from '../../components/PortfolioEntries.astro';
+import { type PortfolioEntry } from '../../lib/portfolio';
+import type { PortfolioDraftConfig } from '../../lib/database/contracts';
+const locale = Astro.url.searchParams.get('lang') === 'en' ? 'en' : 'vi';
+const vi = locale === 'vi';
+const slug = Astro.url.searchParams.get('page') === 'teaching' ? 'teaching' : 'overview';
+const title = vi ? 'Portfolio và xuất bản' : 'Portfolio publishing';
+const db = Astro.locals.supabase;
+if (!db || !Astro.locals.ownerId) return new Response(null, {status: 403});
+const [page, items] = await Promise.all([
+  db.from('portfolios').select('id,current_release_id,site_url,preview_url').eq('slug',slug).single(),
+  db.from('content_items').select('id,kind,latest_revision_id').order('created_at',{ascending:false}).order('id').limit(100),
+]);
+const draft = page.data ? await db.from('portfolio_drafts').select('version,config').eq('portfolio_id',page.data.id).single() : null;
+const saved = (draft?.data?.config as PortfolioDraftConfig | undefined)?.entries || [];
+const latest = (items.data || []).filter((item) => item.latest_revision_id);
+const ids = [...new Set([...saved.map(e => e.revision_id), ...latest.map(i => i.latest_revision_id)])];
+const labels = ids.length ? await db.from('revision_localizations').select('revision_id,title,locale,review_state').in('revision_id',ids) : null;
+const failed = page.error || items.error || !draft?.data || labels?.error;
+if (failed) Astro.response.status = 503;
+const previewLang = Astro.url.searchParams.get('preview');
+const preview = !failed && (previewLang === 'vi' || previewLang === 'en')
+  ? await db.rpc('preview_portfolio', { p_portfolio_id: page.data!.id, p_expected_version: draft.data.version, p_locale: previewLang }) : null;
+const sections: Record<string,string> = {profile:'profile',project:'projects',experience:'experience',achievement:'achievements',result:'results',sample:'samples'};
+const candidates = [...saved, ...latest.filter(i => !saved.some(e => e.revision_id === i.latest_revision_id)).map(i => ({section:sections[i.kind],revision_id:i.latest_revision_id}))];
+const label = (id: string) => labels?.data?.find(r => r.revision_id === id && r.locale === locale)?.title || labels?.data?.find(r => r.revision_id === id && r.locale === 'vi')?.title || id;
+const status = Astro.url.searchParams.get('status');
+const notices: Record<string,string> = vi ? {saved:'Đã lưu bản nháp.',published:'Đã xuất bản.', conflict:'Bản nháp hoặc bản công khai đã đổi. Hãy kiểm tra lại.',invalid:'Kiểm tra mục trùng và bản dịch đã duyệt trước khi xuất bản.',unavailable:'Chưa xác nhận kết quả. Kiểm tra trang công khai trước khi thử lại.'} : {saved:'Draft saved.',published:'Published.',conflict:'The draft or release changed. Review it again.',invalid:'Check for duplicate items and approved translations.',unavailable:'Result unavailable. Check the public page before retrying.'};
+const link = `/admin/publishing/?lang=${locale}&page=${slug}`;
+---
+<Admin locale={locale} title={title} active="publishing">
+  <section class="dashboard-glass-card">
+    <h1>{title}</h1>
+    <p><a href={link.replace('page='+slug,'page=overview')}>{vi ? 'Tổng quan' : 'Overview'}</a> · <a href={link.replace('page='+slug,'page=teaching')}>{vi ? 'Giảng dạy' : 'Teaching'}</a> · <a href={`/admin/portfolios/?lang=${locale}`}>{vi ? 'Cấu hình website' : 'Website settings'}</a>{page.data?.site_url && <> · <a href={page.data.site_url} target="_blank" rel="noreferrer">{vi ? 'Mở website' : 'Open website'}</a></>}</p>
+    {status && <p role="status">{notices[status]}</p>}
+    {failed ? <p role="alert">{notices.unavailable}</p> : <>
+      <form method="post" action="/api/admin/publishing/">
+        <input type="hidden" name="lang" value={locale} /><input type="hidden" name="page" value={slug} />
+        <input type="hidden" name="version" value={draft.data.version} />
+        <p>{vi ? 'Đánh số thứ tự để chọn mục. Để trống để bỏ mục. Danh sách gồm bản đã chọn và tối đa 100 mục mới nhất.' : 'Number items to include and order them. Leave blank to exclude. Shows saved selections and up to 100 recent items.'}</p>
+        {candidates.map((entry, index) => <p><label>
+          <input type="number" min="1" max="100" name={`entry:${entry.section}:${entry.revision_id}`} value={index < saved.length ? index+1 : undefined} style="width:5rem;min-height:44px" />
+          {' '}{label(entry.revision_id)} · {entry.section} · {entry.revision_id.slice(0,8)}
+          {' '}{labels?.data?.some(r => r.revision_id === entry.revision_id && r.locale === 'en' && r.review_state === 'reviewed') ? '✓ EN' : '– EN'}
+        </label></p>)}
+        <button name="action" value="save">{vi ? 'Lưu bản nháp' : 'Save draft'}</button>
+      </form>
+      <form method="post" action="/api/admin/preview/" target="_blank">
+        <input type="hidden" name="slug" value={slug}/><input type="hidden" name="version" value={draft.data.version}/>
+        <p>{vi?'Xem trước trên thiết kế riêng: liên kết riêng tư có hiệu lực 10 phút. Website cần tích hợp hợp đồng preview v1.':'Preview on the separate design: private link valid for 10 minutes. Website must implement the v1 preview contract.'}</p>
+        <button name="locale" value="vi" disabled={!page.data?.preview_url}>Preview VI ↗</button>
+        <button name="locale" value="en" disabled={!page.data?.preview_url}>Preview EN ↗</button>
+      </form>
+      <p><a href={link+'&preview=vi'}>{vi ? 'Kiểm tra nội dung đã lưu' : 'Inspect saved content'} · VI</a> · <a href={link+'&preview=en'}>EN</a></p>
+      {(previewLang === 'vi' || previewLang === 'en') && (preview?.error ? <p role="alert">{notices.conflict}</p> : <PortfolioEntries locale={previewLang} title={vi ? 'Bản xem trước' : 'Draft preview'} teaching={slug === 'teaching'} entries={(preview?.data?.entries || []) as PortfolioEntry[]} />)}
+      <form method="post" action="/api/admin/publishing/">
+        <input type="hidden" name="lang" value={locale} /><input type="hidden" name="page" value={slug} />
+        <input type="hidden" name="version" value={draft.data.version} /><input type="hidden" name="release" value={page.data!.current_release_id || ''} />
+        <input type="hidden" name="key" value={crypto.randomUUID()} />
+        <button name="action" value="publish" disabled={!saved.length}>{vi ? 'Xuất bản bản đã lưu cho trang này' : 'Publish saved draft to this page'}</button>
+      </form>
+    </>}
+  </section>
+</Admin>

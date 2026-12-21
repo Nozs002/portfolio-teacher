@@ -1,0 +1,24 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { adminModules, adminModuleHref, moduleStateLabel } from '../../lib/admin/modules';
+const locale = Astro.url.searchParams.get('lang') === 'en' ? 'en' : 'vi';
+const module = adminModules.find((item) => item.id === Astro.params.module);
+if (!module || module.id === 'content') return new Response(null, { status: 404 });
+if (module.id === 'attachments') return Astro.redirect(adminModuleHref('attachments', locale), 303);
+const vi = locale === 'vi';
+---
+<Admin locale={locale} title={module.label[locale]} active={module.id}>
+  <section class="dashboard-module-detail dashboard-glass-card">
+    <span class="dashboard-module-code">{module.code}</span>
+    <h1>{module.label[locale]}</h1><p>{module.description[locale]}</p>
+    {module.id === 'account' ? <>
+      <p class="dashboard-release-state">{vi ? 'Phiên chủ sở hữu đã được xác minh.' : 'The owner session has been verified.'}</p>
+      <p>{vi ? 'Đăng nhập Google và email/mật khẩu đều phải thuộc cùng tài khoản chủ sở hữu.' : 'Google and email/password sign-in must both belong to the same owner account.'}</p>
+    </> : <>
+      <p class="dashboard-release-state">{moduleStateLabel(module.state, locale)}</p>
+      <p>{vi ? 'Chức năng này chưa được mở trên giao diện. Nội dung đã lưu vẫn được giữ nguyên.' : 'This feature is not yet enabled in the interface. Saved content remains unchanged.'}</p>
+      {module.id === 'translation' && <a href={`${adminModuleHref('content', locale)}#editor-en`}>{vi ? 'Soạn bản Anh trong kho nội dung' : 'Write English in the content library'}</a>}
+    </>}
+    <a class="dashboard-detail-back" href={`/admin/?lang=${locale}`}>← {vi ? 'Về tổng quan quản lý' : 'Back to management dashboard'}</a>
+  </section>
+</Admin>

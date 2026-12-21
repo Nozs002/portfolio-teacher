@@ -1,0 +1,32 @@
+---
+import Admin from '../../layouts/Admin.astro';
+const locale=Astro.url.searchParams.get('lang')==='en'?'en':'vi';
+const vi=locale==='vi';
+const db=Astro.locals.supabase;
+if(!db||!Astro.locals.ownerId)return new Response(null,{status:403});
+const {data,error}=await db.from('portfolios').select('slug,site_url,repository_url,preview_url,settings_version,current_release_id').order('slug');
+if(error)Astro.response.status=503;
+const notices=vi?{saved:'Đã lưu cấu hình.',conflict:'Cấu hình đã đổi. Tải lại trước khi sửa.',invalid:'Nhập URL HTTPS hợp lệ, không chứa thông tin đăng nhập hoặc fragment.',unavailable:'Không lưu được. Kiểm tra kết nối và migration mới.'}:{saved:'Settings saved.',conflict:'Settings changed. Reload before editing.',invalid:'Use HTTPS URLs without credentials or fragments.',unavailable:'Unable to save. Check connection and the new migration.'};
+const status=Astro.url.searchParams.get('status') as keyof typeof notices;
+---
+<Admin locale={locale} title={vi?'Website kết nối':'Connected websites'} active="portfolios">
+  <h1>{vi?'Website kết nối':'Connected websites'}</h1>
+  <p>{vi?'Mỗi website có repo và thiết kế riêng. Hệ thống này quản lý nội dung và bản xuất bản.':'Each website owns its repository and design. This system manages content and releases.'}</p>
+  {status&&<p role="status">{notices[status]}</p>}
+  {error?<p role="alert">{notices.unavailable}</p>:<div class="dashboard-module-grid">
+    {(data||[]).map(site=><section class="dashboard-glass-card manager-editor">
+      <h2>{site.slug==='overview'?(vi?'Portfolio tổng quan':'Overview portfolio'):(vi?'Portfolio giảng dạy':'Teaching portfolio')}</h2>
+      <p><code>{site.slug}</code> · {site.current_release_id?(vi?'Đã xuất bản':'Published'):(vi?'Chưa xuất bản':'Not published')}</p>
+      <form method="post" action="/api/admin/sites/">
+        <input type="hidden" name="lang" value={locale}/><input type="hidden" name="slug" value={site.slug}/><input type="hidden" name="version" value={site.settings_version}/>
+        <label>{vi?'Địa chỉ website':'Website URL'}<input name="site_url" type="url" maxlength="2048" value={site.site_url||''} placeholder="https://example.com/"/></label>
+        <label>{vi?'Repo mã nguồn':'Source repository'}<input name="repository_url" type="url" maxlength="2048" value={site.repository_url||''} placeholder="https://github.com/owner/portfolio"/></label>
+        <label>{vi?'Trang xem trước của website':'Website preview page'}<input name="preview_url" type="url" maxlength="2048" value={site.preview_url||''} placeholder="https://example.com/preview/"/></label>
+        <button type="submit">{vi?'Lưu cấu hình':'Save settings'}</button>
+      </form>
+      {site.site_url&&<p><a href={site.site_url} rel="noreferrer" target="_blank">{vi?'Mở website':'Open website'} ↗</a></p>}
+      <p><a href={`/admin/publishing/?lang=${locale}&page=${site.slug}`}>{vi?'Chọn nội dung và xuất bản':'Select content and publish'}</a></p>
+      <p class="manager-help">API v1: <code>{`/api/v1/portfolios/${site.slug}/?locale=${locale}`}</code></p>
+    </section>)}
+  </div>}
+</Admin>

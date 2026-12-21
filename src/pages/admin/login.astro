@@ -1,0 +1,25 @@
+---
+import LoginForm from '../../components/auth/LoginForm';
+import { createAuthClient, ownerAccess } from '../../lib/auth/server';
+const locale = Astro.url.searchParams.get('lang') === 'en' ? 'en' : 'vi';
+const client = createAuthClient(Astro);
+const error = Astro.url.searchParams.get('error') || '';
+if (client && !error) {
+  const access = await ownerAccess(client);
+  if (access.state === 'owner') return Astro.redirect(`/admin/?lang=${locale}`, 303);
+}
+---
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{locale === 'vi' ? 'Đăng nhập' : 'Sign in'} · Phạm Sơn</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style is:global>html, body { margin: 0; min-height: 100%; } body { background: #c9def0; }</style>
+  </head>
+  <body>
+    <LoginForm locale={locale} configured={client !== null} error={error} client:load />
+  </body>
+</html>
