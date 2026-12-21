@@ -10,3 +10,13 @@ Dùng `verification.md` để ghi mốc mã, tiêu chí đạt hoặc chưa đ�
 
 | Mã công việc | Kế hoạch | Kiểm chứng | Tiến độ |
 |---|---|---|---|
+| initial-design | [Bản nháp module và kiến trúc](initial-design/design-draft.md) | Chưa triển khai | Đã chốt revision 2 — thiết kế cấp module |
+| free-deployment | [Công nghệ và deploy 0 đồng](free-deployment/design-draft.md) | Chưa triển khai | Đang review revision 2 |
+| technical-design | [Thiết kế kỹ thuật](technical-design/design-draft.md), [kế hoạch](technical-design/plan.md) | [T01](technical-design/verification.md), [T02](technical-design/database-verification.md) | T01 và SQL T02 local hoàn thành; tích hợp Supabase chờ môi trường |
+| login-reference | [Giao diện và auth](login-reference/design-draft.md) | [Kiểm chứng](login-reference/verification.md) | Build/HTTP đạt; người dùng chọn không kiểm tra Chrome; OAuth thật chờ cấu hình |
+| responsive-foundation | [Kế hoạch responsive](responsive-foundation/plan.md) | [Kiểm chứng](responsive-foundation/verification.md) | Sửa mã responsive và kiểm tra HTTP đạt; NFR-01 chưa nghiệm thu thiết bị |
+| content-management | [Kế hoạch editor](content-management/plan.md) | [Kiểm chứng](content-management/verification.md) | Editor nháp local có code; test/build/HTTP đạt; chưa có Supabase cloud |
+| dashboard-reference | [Kế hoạch dashboard](dashboard-reference/plan.md) | [Kiểm chứng](dashboard-reference/verification.md) | Dashboard theo tham chiếu đã có; render/build/HTTP đạt |
+| portfolio-visual-design | [Thiết kế các trang portfolio](portfolio-visual-design/design-draft.md) | Chưa triển khai giao diện mới | Bản nháp revision 1 |
+
+- [Thiết kế CMS và website độc lập](content-hub/design-draft.md).

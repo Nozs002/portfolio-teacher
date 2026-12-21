@@ -1,0 +1,17 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import ContentManager from '../../components/admin/ContentManager';
+import { listContent, type ContentPage } from '../../lib/content/repository';
+import { contentAreas, isContentArea } from '../../lib/admin/modules';
+const requestedArea = Astro.url.searchParams.get('area');
+const area = isContentArea(requestedArea) ? contentAreas[requestedArea] : undefined;
+const locale = Astro.url.searchParams.get('lang') === 'en' ? 'en' : 'vi';
+let initialData: ContentPage | null = null;
+if (Astro.locals.supabase && Astro.locals.ownerId) {
+  try { initialData = await listContent(Astro.locals.supabase, 1, area?.kinds[0] ?? 'all'); }
+  catch { Astro.response.status = 503; }
+}
+---
+<Admin locale={locale} title={area?.label[locale] ?? (locale === 'vi' ? 'Kho nội dung' : 'Content library')} active="content">
+  <ContentManager locale={locale} initialData={initialData} allowedKinds={area?.kinds} heading={area?.label[locale]} client:load />
+</Admin>

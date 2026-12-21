@@ -1,0 +1,94 @@
+---
+import DashboardNavigation from '../components/admin/DashboardNavigation';
+import DashboardBackground from '../components/admin/DashboardBackground';
+import type { Locale } from '../lib/i18n';
+import { isContentArea, type AdminModuleId } from '../lib/admin/modules';
+import '../styles/admin.css';
+interface Props { locale: Locale; title: string; active?: AdminModuleId; }
+const { locale, title, active } = Astro.props;
+const requestedArea = Astro.url.searchParams.get('area');
+const area = isContentArea(requestedArea) ? requestedArea : undefined;
+const vi = locale === 'vi';
+const languageHref = (lang: Locale) => {
+  const params = new URLSearchParams({ lang });
+  if (active === 'content' && area) params.set('area', area);
+  if (active === 'publishing') params.set('page', Astro.url.searchParams.get('page') === 'teaching' ? 'teaching' : 'overview');
+  return `${Astro.url.pathname}?${params}`;
+};
+const loginHandoff = Astro.cookies.get('portfolio-login-handoff')?.value === '1';
+if (loginHandoff) Astro.cookies.delete('portfolio-login-handoff', { path: '/admin/' });
+
+---
+<!doctype html>
+<html lang={locale}>
+  <head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex, nofollow" /><title>{title} · Phạm Sơn</title><link rel="icon" href="/favicon.svg" type="image/svg+xml" /><style is:global>body { margin: 0; }</style></head>
+  <body class="admin-page">
+    <form id="tab-session-logout" action="/api/auth/logout/" method="post" hidden>
+      <input type="hidden" name="lang" value={locale} />
+    </form>
+    <script define:vars={{ loginHandoff }}>
+      const key = 'portfolio-admin-tab';
+      const form = document.getElementById('tab-session-logout');
+      function checkTab() {
+        try {
+          if (sessionStorage.getItem(key) === 'active') return;
+        } catch { /* Storage unavailable: require a new login. */ }
+        document.body.style.visibility = 'hidden';
+        form.submit();
+      }
+      try {
+        if (loginHandoff) sessionStorage.setItem(key, 'active');
+      } catch { /* checkTab handles unavailable storage. */ }
+      checkTab();
+      window.addEventListener('pageshow', (event) => { if (event.persisted) checkTab(); });
+      document.addEventListener('submit', (event) => {
+        if (event.target instanceof HTMLFormElement && event.target.action === form.action) {
+          try { sessionStorage.removeItem(key); } catch { /* Storage unavailable. */ }
+        }
+      });
+    </script>
+    <DashboardBackground client:load />
+    <div class="dashboard-scrim" aria-hidden="true"></div>
+    <header class="admin-header" data-admin-header>
+      <a href={`/admin/?lang=${locale}`} class="admin-brand">
+        <svg viewBox="0 0 256 256" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M128 128C128 198.692 70.692 256 0 256C0 185.308 57.308 128 128 128ZM128 128C198.692 128 256 185.308 256 256C185.308 256 128 198.692 128 128ZM0 0C70.692 0 128 57.308 128 128C57.308 128 0 70.692 0 0ZM256 0C256 70.692 198.692 128 128 128C128 57.308 185.308 0 256 0Z" /></svg>
+        <span>Myportfolio<small>PHẠM SƠN</small></span>
+      </a>
+      <nav class="dashboard-desktop-nav dashboard-nav-pill" aria-label={vi ? 'Module quản lý' : 'Management modules'}><DashboardNavigation locale={locale} active={active} area={area} /></nav>
+      <div class="dashboard-header-actions">
+        <details class="dashboard-mobile-nav">
+          <summary class="dashboard-icon-button" aria-label={vi ? 'Mở menu module' : 'Open module menu'}><span aria-hidden="true">☰</span></summary>
+          <nav class="dashboard-mobile-panel" aria-label={vi ? 'Module quản lý' : 'Management modules'}><DashboardNavigation locale={locale} active={active} area={area} /></nav>
+        </details>
+        <details class="dashboard-account">
+          <summary class="dashboard-icon-button" aria-label={vi ? 'Tài khoản chủ sở hữu' : 'Owner account'}>PS</summary>
+          <div class="dashboard-account-panel">
+            <strong>Phạm Sơn</strong><p>{vi ? 'Chủ sở hữu' : 'Owner'}</p>
+            <a href={`/admin/account/?lang=${locale}`}>{vi ? 'Tài khoản' : 'Account'}</a>
+            <a href={`/admin/portfolios/?lang=${locale}`}>{vi ? 'Website kết nối' : 'Connected websites'}</a>
+            <div class="dashboard-language-links" role="group" aria-label={vi ? 'Ngôn ngữ' : 'Language'}><a href={languageHref('vi')} lang="vi" aria-current={locale === 'vi' ? 'true' : undefined}>VI</a><a href={languageHref('en')} lang="en" aria-current={locale === 'en' ? 'true' : undefined}>EN</a></div>
+            <form action="/api/auth/logout/" method="post"><input type="hidden" name="lang" value={locale} /><button type="submit">{vi ? 'Đăng xuất' : 'Sign out'}</button></form>
+          </div>
+        </details>
+      </div>
+    </header>
+    <main><slot /></main>
+  </body>
+</html>
+<script>
+  const header = document.querySelector('[data-admin-header]');
+  const menus = Array.from(header?.querySelectorAll<HTMLDetailsElement>('details') || []);
+  for (const menu of menus) {
+    menu.addEventListener('toggle', () => {
+      if (menu.open) for (const other of menus) if (other !== menu) other.open = false;
+    });
+  }
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const open = menus.find((menu) => menu.open);
+    if (open) { open.open = false; open.querySelector('summary')?.focus(); }
+  });
+  document.addEventListener('pointerdown', (event) => {
+    if (event.target instanceof Node && !header?.contains(event.target)) for (const menu of menus) menu.open = false;
+  });
+</script>

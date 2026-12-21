@@ -10,3 +10,5 @@
 | [Quy trình](05-process/00-README.md) | Kế hoạch, thay đổi và kiểm chứng. |
 | [Vận hành](06-operations/00-README.md) | Triển khai, giám sát và xử lý sự cố. |
 | [Biên bản](07-meetings/00-README.md) | Kết luận trao đổi và việc cần theo dõi. |
+
+Kiến trúc hiện hành: [CMS trung tâm và website độc lập](05-process/content-hub/design-draft.md), [hợp đồng API v1](03-architecture/01-content-delivery-v1.md), [kiểm chứng](05-process/content-hub/verification.md).

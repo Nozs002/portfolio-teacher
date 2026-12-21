@@ -1,0 +1,19 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import DashboardHome from '../../components/admin/DashboardHome';
+import type { PortfolioStatuses } from '../../lib/admin/modules';
+const locale = Astro.url.searchParams.get('lang') === 'en' ? 'en' : 'vi';
+const statuses: PortfolioStatuses = { overview: 'unknown', teaching: 'unknown' };
+if (Astro.locals.supabase && Astro.locals.ownerId) {
+  try {
+    const result = await Astro.locals.supabase.from('portfolios').select('slug,current_release_id');
+    if (!result.error) for (const row of result.data || []) {
+      const slug: unknown = row.slug;
+      if (slug === 'overview' || slug === 'teaching') statuses[slug] = row.current_release_id ? 'published' : 'unpublished';
+    }
+  } catch { /* Show unavailable status rather than invented publication data. */ }
+}
+---
+<Admin locale={locale} title={locale === 'vi' ? 'Tổng quan quản lý' : 'Management dashboard'}>
+  <DashboardHome locale={locale} statuses={statuses} />
+</Admin>
